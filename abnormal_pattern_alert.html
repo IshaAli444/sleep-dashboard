@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Abnormal Pattern Alert</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* ---- Phone frame ---- */
+  .screen {
+    width: 375px;
+    height: 812px;
+    background: linear-gradient(180deg, #0A1A2E 0%, #0C2038 45%, #0A1A2E 100%);
+    border-radius: 40px;
+    border: 8px solid #12100b;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: #ffffff;
+  }
+
+  /* ---- Status bar ---- */
+  .status-bar {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+
+  /* ---- Scroll content ---- */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 20px 16px;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* ---- Header ---- */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0 18px;
+  }
+  .back-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .back-btn svg { width: 16px; height: 16px; }
+  .header-title { font-size: 16px; font-weight: 600; }
+  .header-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---- Alert hero card ---- */
+  .alert-card {
+    background: linear-gradient(135deg, rgba(242,150,74,0.18) 0%, rgba(20,42,66,0.9) 60%);
+    border: 1px solid rgba(242,150,74,0.35);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .alert-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(242,150,74,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .alert-icon svg { width: 20px; height: 20px; }
+  .alert-title { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .alert-sub { font-size: 12.5px; color: #B7C6D9; line-height: 1.5; }
+  .alert-time {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.22);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    color: #E7B889;
+    font-weight: 600;
+  }
+
+  /* ---- Section label ---- */
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8FA3BA;
+    margin: 4px 0 10px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ---- Metric row ---- */
+  .metric-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    flex: 1;
+    background: #132B45;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 12px 10px;
+  }
+  .metric-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .metric-icon svg { width: 14px; height: 14px; }
+  .metric-icon.hrv { background: rgba(242,90,90,0.18); }
+  .metric-icon.eeg { background: rgba(139,127,232,0.2); }
+  .metric-icon.rem { background: rgba(45,212,191,0.18); }
+  .metric-label { font-size: 10.5px; color: #8FA3BA; margin-bottom: 4px; }
+  .metric-value { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .metric-flag {
+    font-size: 10px;
+    font-weight: 600;
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+  .metric-flag.low { background: rgba(242,90,90,0.16); color: #F28C8C; }
+  .metric-flag.irregular { background: rgba(139,127,232,0.18); color: #B6ADF0; }
+  .metric-flag.short { background: rgba(45,212,191,0.16); color: #6FE0CE; }
+
+  /* ---- Explanation ---- */
+  .explain-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #C4D2E1;
+    margin-bottom: 18px;
+  }
+  .explain-text b { color: #ffffff; font-weight: 600; }
+
+  /* ---- Disclaimer callout ---- */
+  .disclaimer {
+    display: flex;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 22px;
+  }
+  .disclaimer-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(107,168,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .disclaimer-icon svg { width: 12px; height: 12px; }
+  .disclaimer-title { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: #9FC4FF; }
+  .disclaimer-body { font-size: 12px; line-height: 1.6; color: #9FB3C8; }
+
+  /* ---- Advice list ---- */
+  .advice-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .advice-item:last-child { border-bottom: none; }
+  .advice-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(45,212,191,0.14);
+    color: #4FD8C4;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .advice-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .advice-body { font-size: 12px; color: #8FA3BA; line-height: 1.55; }
+
+  /* ---- CTA buttons ---- */
+  .cta-wrap { margin-top: 22px; margin-bottom: 8px; }
+  .btn-primary {
+    width: 100%;
+    background: #2DD4BF;
+    color: #06322C;
+    border: none;
+    border-radius: 16px;
+    padding: 15px;
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: #C4D2E1;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* ---- Bottom nav ---- */
+  .bottom-nav {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 10px 22px;
+    background: rgba(6,15,26,0.7);
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nav-item svg { width: 20px; height: 20px; }
+  .nav-item.active svg { stroke: #2DD4BF; }
+  .nav-item:not(.active) svg { stroke: #5C7188; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="icons">
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="5" width="3" height="6" rx="0.5" fill="white"/><rect x="4.5" y="3" width="3" height="8" rx="0.5" fill="white"/><rect x="9" y="1" width="3" height="10" rx="0.5" fill="white"/><rect x="13.5" y="0" width="3" height="11" rx="0.5" fill="white" opacity="0.4"/></svg>
+      <svg width="15" height="11" viewBox="0 0 24 17" fill="none"><path d="M12 3C16 3 19.5 4.6 22 7.2L20.5 8.8C18.4 6.6 15.4 5.3 12 5.3C8.6 5.3 5.6 6.6 3.5 8.8L2 7.2C4.5 4.6 8 3 12 3Z" fill="white"/><path d="M12 8.3C14.3 8.3 16.4 9.3 17.9 10.9L16.4 12.5C15.2 11.3 13.7 10.6 12 10.6C10.3 10.6 8.8 11.3 7.6 12.5L6.1 10.9C7.6 9.3 9.7 8.3 12 8.3Z" fill="white"/><circle cx="12" cy="15" r="2" fill="white"/></svg>
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="white"/><rect x="2" y="2" width="15" height="7" rx="1.2" fill="white"/><rect x="22" y="3.5" width="1.5" height="4" rx="0.7" fill="white"/></svg>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="header">
+      <div class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div class="header-title">Abnormal pattern alert</div>
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5"/><circle cx="12" cy="8.2" r="0.6" fill="white"/></svg>
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-top">
+        <div class="alert-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F2954A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 1 21h22L12 2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.6" fill="#F2954A"/></svg>
+        </div>
+        <div>
+          <div class="alert-title">Irregular REM activity detected</div>
+          <div class="alert-sub">Your HRV, EEG, and REM readings last night fell outside your usual range for a sustained period.</div>
+        </div>
+      </div>
+      <div class="alert-time">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E7B889" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Last night, 2:14 – 2:47 AM
+      </div>
+    </div>
+
+    <div class="section-label">What we measured</div>
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="metric-icon hrv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F26A6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-9 2 2h4"/></svg>
+        </div>
+        <div class="metric-label">HRV</div>
+        <div class="metric-value">32 ms</div>
+        <span class="metric-flag low">Below range</span>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon eeg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8B7FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 2-9 2 6 2-3h6"/></svg>
+        </div>
+        <div class="metric-label">EEG delta wave</div>
+        <div class="metric-value">High var.</div>
+        <span class="metric-flag irregular">Irregular</span>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon rem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+        </div>
+        <div class="metric-label">REM duration</div>
+        <div class="metric-value">38 min</div>
+        <span class="metric-flag short">Shorter</span>
+      </div>
+    </div>
+
+    <div class="section-label">What this could mean</div>
+    <div class="explain-text">
+      Your <b>heart rate variability</b> dropped lower than usual while your <b>brainwave activity</b> stayed irregular for most of your REM cycle, and REM ran shorter than your typical night. Together, these can be a sign your sleep was more fragmented than usual.
+    </div>
+
+    <div class="disclaimer">
+      <div class="disclaimer-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6BA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5"/><circle cx="12" cy="8.2" r="0.6" fill="#6BA8FF"/></svg>
+      </div>
+      <div>
+        <div class="disclaimer-title">This isn't a diagnosis</div>
+        <div class="disclaimer-body">Patterns like this can come from stress, alcohol, late screen time, or travel — and sometimes from an underlying condition. If it keeps happening, it's worth mentioning to a doctor.</div>
+      </div>
+    </div>
+
+    <div class="section-label">Suggested next steps</div>
+    <div class="advice-list">
+      <div class="advice-item">
+        <div class="advice-num">1</div>
+        <div>
+          <div class="advice-title">Keep tracking for 3 more nights</div>
+          <div class="advice-body">One night isn't a trend. We'll confirm whether this is a pattern or a one-off.</div>
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-num">2</div>
+        <div>
+          <div class="advice-title">Cut screens an hour before bed</div>
+          <div class="advice-body">Blue light and late scrolling are common causes of REM disruption.</div>
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-num">3</div>
+        <div>
+          <div class="advice-title">Skip alcohol tonight if you can</div>
+          <div class="advice-body">Even one drink can lower HRV and fragment REM sleep.</div>
+        </div>
+      </div>
+      <div class="advice-item">
+        <div class="advice-num">4</div>
+        <div>
+          <div class="advice-title">Share this report with a specialist</div>
+          <div class="advice-body">If the pattern continues, export it and bring it to a sleep doctor.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="btn-primary">View full report</button>
+      <button class="btn-secondary">Remind me tomorrow</button>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6l4 4-4 4v6"/><circle cx="12" cy="2" r="1.4"/></svg>
+    </div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="3" height="10"/><rect x="10.5" y="5" width="3" height="15"/><rect x="17" y="13" width="3" height="7"/></svg>
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
